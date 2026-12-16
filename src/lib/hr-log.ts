@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@/lib/mongodb";
+import { naploData } from "@/lib/naplo";
 
 /**
  * HR-változásnapló: ki, mikor, mit módosított (GDPR elszámoltathatóság). A bejegyzés soha nem tartalmaz
@@ -24,6 +25,8 @@ export async function logChange(user: { id: string; name: string }, action: stri
   } catch (error) {
     console.error("HR-napló hiba:", (error as Error).name);
   }
+  // Tükrözés a központi tevékenységnaplóba (Logok modul). Személyes adat itt sem kerül bele, csak a művelet rövid megnevezése.
+  await naploData(action, summary.slice(0, 200), { entity, ...(entityId && { entityId }) }, { name: user.name, id: user.id });
 }
 
 export async function recentChanges(filter: Partial<Pick<HrLogEntry, "entity" | "entityId">> = {}, limit = 20) {
