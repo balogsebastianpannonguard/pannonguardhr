@@ -26,6 +26,25 @@ body {
     outline: 2px solid var(--color-rose);
     outline-offset: 2px;
   }
+
+  ::selection {
+    background: rgb(232 167 150 / 0.35);
+    color: #fff;
+  }
+
+  * {
+    scrollbar-color: rgb(232 167 150 / 0.28) transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
 
 @keyframes drift {
@@ -190,9 +209,11 @@ body {
 }
 
 .pg-nav-link[aria-current="page"] {
-  background: linear-gradient(90deg, rgb(232 167 150 / 0.16), rgb(233 103 155 / 0.04));
+  background: linear-gradient(90deg, rgb(232 167 150 / 0.22), rgb(233 103 155 / 0.06));
   color: #fff;
-  box-shadow: inset 2px 0 0 var(--color-rose);
+  box-shadow:
+    inset 2px 0 0 var(--color-rose),
+    0 10px 30px -18px rgb(232 167 150 / 0.9);
 }
 
 .pg-nav-link[aria-current="page"] svg {
@@ -218,6 +239,319 @@ body {
   .pg-field {
     transition: none;
   }
+}
+
+
+/* ---------- Megújult felület: kiemelt fejléc, színes mutatók, fénylő panelek ---------- */
+@property --pg-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes pg-rotate {
+  to { --pg-angle: 360deg; }
+}
+@keyframes pg-aurora-move {
+  0%, 100% { transform: translate3d(-6%, 0, 0) scale(1); opacity: 0.75; }
+  50% { transform: translate3d(8%, -6%, 0) scale(1.18); opacity: 1; }
+}
+@keyframes pg-sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  60%, 100% { transform: translateX(320%) skewX(-18deg); }
+}
+@keyframes pg-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.7); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+@keyframes pg-count {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(4px); }
+}
+@keyframes pg-page {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes pg-heart {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.18); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.12); }
+}
+@keyframes pg-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20%, 40% { transform: rotate(-8deg); }
+}
+
+/* Az oldal tartalma finoman úszik be minden navigációnál. */
+.pg-page > * {
+  animation: pg-page 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pg-hairline::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(248 212 198 / 0.6) 30%, rgb(247 168 200 / 0.4) 70%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(110deg, transparent 35%, #000 75%);
+}
+
+/* Forgó, színátmenetes fénykeret a kiemelt fejléc körül. */
+.pg-hero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 2rem;
+  background: linear-gradient(145deg, rgb(38 20 30 / 0.94), rgb(9 12 28 / 0.95) 55%, rgb(18 22 54 / 0.94));
+  box-shadow:
+    0 50px 120px -50px rgb(232 167 150 / 0.4),
+    0 30px 80px -30px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.pg-hero::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--pg-angle), rgb(248 212 198 / 0.95), rgb(233 103 155 / 0.15) 25%, rgb(233 103 155 / 0.85) 50%, rgb(143 162 255 / 0.25) 75%, rgb(248 212 198 / 0.95));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: pg-rotate 9s linear infinite;
+}
+.pg-hero-aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  animation: pg-aurora-move 14s ease-in-out infinite;
+  pointer-events: none;
+}
+.pg-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgb(248 212 198 / 0.85);
+  animation: pg-twinkle 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.pg-headline {
+  background: linear-gradient(100deg, #fff 0%, var(--color-blush) 25%, var(--color-rose) 55%, var(--color-pink-bright) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 30px rgb(232 167 150 / 0.3));
+}
+
+/* Színes mutatókártya: a --tone adja a fényt, a számot és az alsó jelzősávot. */
+.pg-kpi {
+  --tone: 232 167 150;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  border: 1px solid rgb(var(--tone) / 0.22);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(var(--tone) / 0.2), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015) 60%);
+  box-shadow:
+    0 24px 60px -34px rgb(var(--tone) / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+a.pg-kpi:hover,
+a:hover > .pg-kpi,
+.pg-kpi.pg-kpi-live:hover {
+  transform: translateY(-4px);
+  border-color: rgb(var(--tone) / 0.55);
+  box-shadow:
+    0 30px 70px -30px rgb(var(--tone) / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+.pg-kpi::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.09), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+.pg-kpi:hover::after {
+  animation: pg-sheen 1.1s ease-out;
+}
+.pg-kpi-value {
+  background: linear-gradient(180deg, #fff 20%, rgb(var(--tone)) 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pg-count 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pg-kpi-chip {
+  background: linear-gradient(135deg, rgb(var(--tone) / 0.35), rgb(var(--tone) / 0.08));
+  color: rgb(var(--tone));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--tone) / 0.35),
+    0 8px 24px -8px rgb(var(--tone) / 0.8);
+}
+
+/* Fénylő szegélyű panel. */
+.pg-glass {
+  position: relative;
+  border-radius: 1.75rem;
+  background: linear-gradient(180deg, rgb(22 18 36 / 0.84), rgb(9 12 27 / 0.8));
+  backdrop-filter: blur(24px);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow:
+    0 30px 80px -40px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+.pg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(248 212 198 / 0.7), rgb(247 168 200 / 0.5), transparent);
+  pointer-events: none;
+}
+
+/* Munkaterület-kártya: színátmenetes keret és fény egérre. */
+.pg-work {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.4rem;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.012));
+  border: 1px solid rgb(255 255 255 / 0.08);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.pg-work::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgb(248 212 198 / 0.95), rgb(233 103 155 / 0.75));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.pg-work:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 30px 60px -34px rgb(232 167 150 / 0.65);
+}
+.pg-work:hover::before {
+  opacity: 1;
+}
+
+.pg-chip-icon {
+  background: linear-gradient(135deg, rgb(232 167 150 / 0.32), rgb(233 103 155 / 0.16));
+  color: var(--color-rose-bright);
+  box-shadow: inset 0 0 0 1px rgb(232 167 150 / 0.28);
+}
+
+.pg-heart { animation: pg-heart 2.4s ease-in-out infinite; transform-origin: center; }
+.pg-wave { animation: pg-wave 2.6s ease-in-out infinite; transform-origin: 70% 80%; display: inline-block; }
+
+/* Sorok: finom kiemelés egérre a táblázatokban és listákban. */
+.pg-row {
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+.pg-row:hover {
+  background: rgb(255 255 255 / 0.045);
+}
+
+/* HR-naptár */
+.pg-cal-day {
+  min-height: 6.4rem;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.02);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.pg-cal-day:hover {
+  border-color: rgb(232 167 150 / 0.4);
+  background: rgb(255 255 255 / 0.045);
+}
+.pg-cal-day[data-today="true"] {
+  border-color: rgb(232 167 150 / 0.7);
+  background: linear-gradient(160deg, rgb(232 167 150 / 0.16), rgb(233 103 155 / 0.05));
+  box-shadow: 0 0 0 1px rgb(232 167 150 / 0.25), 0 18px 40px -26px rgb(232 167 150 / 0.9);
+}
+.pg-cal-day[data-off="true"] {
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.025) 0 6px, transparent 6px 12px);
+}
+.pg-cal-day[data-out="true"] {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-hero::before,
+  .pg-hero-aurora,
+  .pg-spark,
+  .pg-kpi-value,
+  .pg-kpi:hover::after,
+  .pg-page > *,
+  .pg-heart,
+  .pg-wave {
+    animation: none;
+  }
+  a.pg-kpi:hover,
+  a:hover > .pg-kpi,
+  .pg-kpi.pg-kpi-live:hover,
+  .pg-work:hover {
+    transform: none;
+  }
+}
+
+/* „Megújult a HR” újdonság-ablak */
+@keyframes pg-wn-fade {
+  from { opacity: 0; }
+}
+@keyframes pg-wn-pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
+}
+@keyframes pg-wn-item {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes pg-wn-spin {
+  to { --pg-wn-angle: 360deg; }
+}
+@keyframes pg-wn-spark {
+  0%, 100% { opacity: 0; transform: translateY(0) scale(0.6); }
+  50% { opacity: 0.9; transform: translateY(-14px) scale(1); }
+}
+@property --pg-wn-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.pg-wn-fade { animation: pg-wn-fade 0.35s ease-out both; }
+.pg-wn-pop { animation: pg-wn-pop 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+.pg-wn-item { animation: pg-wn-item 0.45s ease-out both; }
+.pg-wn-spark { animation: pg-wn-spark 3.2s ease-in-out infinite; }
+.pg-wn-ring {
+  background: conic-gradient(from var(--pg-wn-angle), transparent 0deg, var(--color-rose) 70deg, var(--color-pink-bright) 140deg, transparent 220deg);
+  filter: blur(6px);
+  animation: pg-wn-spin 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-wn-fade, .pg-wn-pop, .pg-wn-item, .pg-wn-spark, .pg-wn-ring { animation: none; }
 }
 
 /* ---------- Pajzsi (lebegő asszisztens) ---------- */

@@ -16,14 +16,14 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`pg-panel rounded-3xl p-5 sm:p-6 ${className}`}>
+    <section className={`pg-glass min-w-0 p-5 sm:p-6 ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title && (
-            <h2 className="flex items-center gap-2.5 font-display text-lg font-semibold">
+            <h2 className="flex items-center gap-3 font-display text-lg font-semibold">
               {Icon && (
-                <span className="grid size-8 place-items-center rounded-lg bg-rose/15 text-rose">
-                  <Icon size={16} aria-hidden />
+                <span className="pg-chip-icon grid size-9 place-items-center rounded-xl">
+                  <Icon size={17} aria-hidden />
                 </span>
               )}
               {title}
@@ -60,24 +60,44 @@ export function Pill({ tone = "muted", children, icon: Icon }: { tone?: Tone; ch
 
 export function Empty({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="grid place-items-center rounded-3xl border border-dashed border-white/12 px-6 py-14 text-center">
-      <span className="grid size-14 place-items-center rounded-2xl bg-rose/10 text-rose">
-        <Icon size={26} aria-hidden />
+    <div className="relative grid place-items-center overflow-hidden rounded-3xl border border-dashed border-rose/20 bg-linear-to-b from-rose/5 to-transparent px-6 py-14 text-center">
+      <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-48 -translate-x-1/2 rounded-full bg-rose/15 blur-3xl" />
+      <span className="pg-chip-icon pg-float relative grid size-16 place-items-center rounded-2xl">
+        <Icon size={28} aria-hidden />
       </span>
-      <p className="mt-4 font-display text-lg font-semibold">{title}</p>
-      {text && <p className="mt-1 max-w-md text-sm text-white/55">{text}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      <p className="relative mt-4 font-display text-lg font-semibold">{title}</p>
+      {text && <p className="relative mt-1 max-w-md text-sm text-white/55">{text}</p>}
+      {action && <div className="relative mt-4">{action}</div>}
     </div>
   );
 }
 
+/** A szövegszín-osztályból (a meglévő `tone` paraméterből) a kártya fényszíne. */
+const STAT_GLOW: Record<string, string> = {
+  "text-rose-bright": "248 212 198",
+  "text-rose": "232 167 150",
+  "text-pink-bright": "247 168 200",
+  "text-pink": "233 103 155",
+  "text-amber-300": "252 211 77",
+  "text-amber-200": "253 230 138",
+  "text-red-300": "252 165 165",
+  "text-red-200": "254 202 202",
+  "text-emerald-300": "110 231 183",
+  "text-emerald-200": "167 243 208",
+};
+
 export function Stat({ label, value, icon: Icon, tone = "text-white", hint }: { label: string; value: ReactNode; icon: LucideIcon; tone?: string; hint?: ReactNode }) {
+  const glow = STAT_GLOW[tone] ?? "232 167 150";
   return (
-    <div className="pg-card rounded-2xl p-4">
-      <Icon size={18} aria-hidden className={`${tone} opacity-80`} />
-      <p className={`mt-3 font-display text-3xl font-semibold tabular-nums ${tone}`}>{value}</p>
-      <p className="mt-0.5 text-sm text-white/55">{label}</p>
-      {hint && <p className="mt-1 text-xs text-white/40">{hint}</p>}
+    <div className="pg-kpi h-full p-4 sm:p-5" style={{ "--tone": glow } as React.CSSProperties}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 text-[0.68rem] leading-snug font-semibold tracking-[0.14em] text-white/55 uppercase">{label}</p>
+        <span className="pg-kpi-chip grid size-9 shrink-0 place-items-center rounded-xl">
+          <Icon size={17} aria-hidden />
+        </span>
+      </div>
+      <p className={`mt-2 font-display text-4xl leading-none font-semibold tabular-nums ${tone === "text-white" ? "pg-kpi-value" : tone}`}>{value}</p>
+      {hint && <p className="mt-2 text-xs text-white/45">{hint}</p>}
     </div>
   );
 }

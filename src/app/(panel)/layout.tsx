@@ -4,10 +4,11 @@ import { ShieldCheck } from "lucide-react";
 import { Backdrop, Brand } from "@/components/brand";
 import { Pajzsi } from "@/components/pajzsi/pajzsi";
 import { aiAvailable } from "@/lib/ai";
-import { askAssistant, assistantBriefing } from "@/lib/actions/assistant";
+import { askAssistant, assistantBriefing, assistantInsights, assistantSearch } from "@/lib/actions/assistant";
 import { submitTicket } from "@/lib/actions/tickets";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { UserCard, UserCardSkeleton } from "@/components/user-card";
+import { WhatsNew } from "@/components/whats-new";
 
 // Pajzsi csevegése bármelyik oldalról indulhat.
 export const maxDuration = 60;
@@ -45,9 +46,10 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
             <SidebarNav compact />
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-5 py-8 pb-28 sm:px-8 lg:py-12 lg:pb-28">{children}</main>
+        <main className="pg-page mx-auto max-w-[84rem] px-5 py-8 pb-28 sm:px-8 lg:py-10 lg:pb-28">{children}</main>
       </div>
-      <Pajzsi aiOn={aiAvailable()} api={{ ask: askAssistant, briefing: assistantBriefing, ticket: submitTicket }} />
+      <Pajzsi aiOn={aiAvailable()} api={{ ask: askAssistant, briefing: assistantBriefing, insights: assistantInsights, search: assistantSearch, ticket: submitTicket }} />
+      <WhatsNew />
     </div>
   );
 }

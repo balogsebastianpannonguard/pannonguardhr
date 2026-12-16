@@ -75,12 +75,12 @@ export async function aiJson<T extends z.ZodType>({
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
-/** Rövid, olcsó csevegés a lebegő asszisztenshez (gyors modell, kis válaszkorlát). */
-export async function aiChat({ system, turns, maxTokens = 900 }: { system: string; turns: ChatTurn[]; maxTokens?: number }) {
+/** Csevegés a lebegő asszisztenshez: alapból a gyors modell, `smart` esetén az erősebb (Pajzsi szakértői válaszai). */
+export async function aiChat({ system, turns, maxTokens = 900, smart = false }: { system: string; turns: ChatTurn[]; maxTokens?: number; smart?: boolean }) {
   if (!aiAvailable()) throw new AiError(MISSING_KEY);
   try {
     const reply = await geminiGenerate({
-      model: GEMINI_FAST,
+      model: smart ? GEMINI_SMART : GEMINI_FAST,
       system,
       turns: turns.map(({ role, content }) => ({ role: role === "assistant" ? "model" : "user", parts: [{ text: content }] })),
       maxTokens,
